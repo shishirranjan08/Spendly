@@ -89,3 +89,25 @@ def seed_db():
                 for day, amount, category, description in expenses
             ],
         )
+
+
+def get_user_by_email(email):
+    """Return the user row with this email, or None."""
+    with closing(get_db()) as conn:
+        return conn.execute(
+            "SELECT id, name, email, password_hash, created_at FROM users WHERE email = ?",
+            (email,),
+        ).fetchone()
+
+
+def create_user(name, email, password):
+    """Insert a user with a hashed password and return the new id.
+
+    Raises sqlite3.IntegrityError if the email is already registered.
+    """
+    password_hash = generate_password_hash(password, method="pbkdf2:sha256")
+    with closing(get_db()) as conn, conn:
+        return conn.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name, email, password_hash),
+        ).lastrowid
